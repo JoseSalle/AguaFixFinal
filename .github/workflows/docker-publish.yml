@@ -27,3 +27,15 @@ jobs:
           context: .
           push: true
           tags: ${{ secrets.DOCKER_USER }}/agua-fix-api:latest
+
+  deploy:
+    needs: build-and-push
+    runs-on: ubuntu-latest
+    steps:
+      - name: Desplegar en la EC2
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ubuntu
+          key: ${{ secrets.EC2_SSH_KEY }}
+          script: cd /opt/aguafix && docker compose pull && docker compose up -d
