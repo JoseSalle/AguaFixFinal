@@ -5,6 +5,8 @@ import { Repository } from 'typeorm';
 import { CreateUserDto } from './dtos/create-user.dto';
 import { User } from './entities/user.entity';
 
+export type PublicUser = Omit<User, 'password'>;
+
 @Injectable()
 export class UsersService {
   constructor(
@@ -34,5 +36,17 @@ export class UsersService {
 
     const isPasswordValid = await bcrypt.compare(password, user.password);
     return isPasswordValid ? user.id : null;
+  }
+
+  findAll(): Promise<PublicUser[]> {
+    return this.userRepository.find({
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        isNotificationEnabled: true,
+      },
+      order: { id: 'ASC' },
+    });
   }
 }

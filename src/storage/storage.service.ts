@@ -6,13 +6,8 @@ import { envs } from '../config/envs';
 
 @Injectable()
 export class StorageService {
-  private readonly s3Client = new S3Client({
-    region: envs.AWS_REGION,
-    credentials: {
-      accessKeyId: envs.AWS_ACCESS_KEY_ID,
-      secretAccessKey: envs.AWS_SECRET_ACCESS_KEY,
-    },
-  });
+  // Sin credentials: el SDK las toma del .env en local y del rol IAM en la EC2
+  private readonly s3Client = new S3Client({ region: envs.AWS_REGION });
 
   async uploadFile(file: Express.Multer.File, folder: string): Promise<string> {
     const prefix = folder.endsWith('/') ? folder : `${folder}/`;
