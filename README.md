@@ -4,6 +4,11 @@ API en NestJS para registrar reportes de fugas de agua en la vía pública. Usa 
 TypeORM (migraciones, `synchronize: false`), guarda las fotos en S3 y avisa por correo con
 nodemailer.
 
+## Integrantes
+
+- José Alberto Vargas Chavez
+- César Alberto Cázares Chaván
+
 ## Endpoints
 
 | Método | Ruta | Descripción |
@@ -45,4 +50,4 @@ La imagen se publica en Docker Hub como `<DOCKER_USER>/agua-fix-api:latest`.
 Secrets del repositorio: `DOCKER_USER`, `DOCKER_PASSWORD`, `EC2_HOST` (hostname de No-IP) y
 `EC2_SSH_KEY` (llave privada con finales de línea LF).
 
-La infraestructura (EC2, S3, IAM, No-IP) está en el repositorio de Terraform.
+La infraestructura (EC2, S3, IAM, No-IP) está en la carpeta [`infra/`](infra/) de este repositorio (Terraform).
