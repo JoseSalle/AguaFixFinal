@@ -1,0 +1,2 @@
+# El user_data se ejecuta en Linux: con CRLF el script falla
+*.tftpl text eol=lf

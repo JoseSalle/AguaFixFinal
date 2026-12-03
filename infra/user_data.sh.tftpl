@@ -1,0 +1,72 @@
+#!/bin/bash
+# Sin -x: no imprimir contrasenias en /var/log/cloud-init-output.log
+set -euo pipefail
+
+# Docker + plugin de compose
+curl -fsSL https://get.docker.com | sh
+usermod -aG docker ubuntu
+
+# Dominio No-IP -> IP publica de esta EC2 (No-IP toma la IP de origen de la peticion)
+curl -fsS -u '${noip_user}:${noip_password}' -A 'AguaFix-EC2/1.0' \
+  'https://dynupdate.no-ip.com/nic/update?hostname=${noip_hostname}'
+echo
+
+mkdir -p /opt/aguafix
+cd /opt/aguafix
+
+# Mismo compose.yaml del repo de la API, con el puerto 80 publico
+cat > compose.yaml <<'EOF'
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: $${DB_USER}
+      POSTGRES_PASSWORD: $${DB_PASSWORD}
+      POSTGRES_DB: $${DB_NAME}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U $${DB_USER} -d $${DB_NAME}']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    image: $${DOCKER_USER}/agua-fix-api:latest
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+    ports:
+      - '80:3000'
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  postgres-data:
+EOF
+
+cat > .env <<'EOF'
+PORT=3000
+DB_HOST=db
+DB_PORT=5432
+DB_USER=${db_user}
+DB_PASSWORD=${db_password}
+DB_NAME=${db_name}
+DB_TYPE=postgres
+MAILER_SERVICE=${mailer_service}
+MAILER_USER=${mailer_user}
+MAILER_PASSWORD=${mailer_password}
+MAINTENANCE_EMAIL=${maintenance_email}
+AWS_REGION=${aws_region}
+AWS_BUCKET_NAME=${bucket_name}
+DOCKER_USER=${docker_user}
+EOF
+
+chown -R ubuntu:ubuntu /opt/aguafix
+chmod 600 .env
+
+docker compose up -d
